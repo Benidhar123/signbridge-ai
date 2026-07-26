@@ -155,9 +155,9 @@ export default function DictionaryPage() {
                     {/* Hand details */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
                       {[
-                        { label: "Hand",      value: selected.hands[0]?.hand ?? "right",           color: "#6366f1", icon: "🖐" },
-                        { label: "Position",  value: selected.hands[0]?.position ?? "—",           color: "#8b5cf6", icon: "📍" },
-                        { label: "Palm",      value: selected.hands[0]?.palmFacing ?? "forward",   color: "#06b6d4", icon: "↗️" },
+                        { label: "Handshape", value: selected.handshape ?? "right",                color: "#6366f1", icon: "🖐" },
+                        { label: "Position",  value: selected.position ?? "—",                     color: "#8b5cf6", icon: "📍" },
+                        { label: "Movement",  value: selected.movement ?? "—",                     color: "#06b6d4", icon: "↗️" },
                       ].map((d) => (
                         <div key={d.label} className="glass-card rounded-xl p-3">
                           <div className="flex items-center gap-2 mb-1">
