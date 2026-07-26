@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import Link from "next/link";
 import { Bell, Search, Wifi, Menu } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -83,13 +84,15 @@ export default function Topbar({ title, subtitle }: TopbarProps) {
           <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-indigo-500" />
         </button>
 
-        {/* Avatar */}
-        <div
-          className="w-8 h-8 rounded-full ibm-gradient flex items-center justify-center text-white text-xs font-bold cursor-pointer flex-shrink-0"
-          title="Student User"
+        {/* Avatar → links to login */}
+        <Link
+          href="/login"
+          className="w-8 h-8 rounded-full ibm-gradient flex items-center justify-center text-white text-xs font-bold flex-shrink-0 transition-opacity hover:opacity-80"
+          title="Sign In / My Account"
+          aria-label="Sign in or view account"
         >
           U
-        </div>
+        </Link>
       </div>
     </header>
   );
