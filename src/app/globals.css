@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* ── Dark theme (default) ───────────────────────────────── */
 :root {
   --bg-primary:    #0f0f1a;
   --bg-secondary:  #1a1a2e;
@@ -9,35 +10,59 @@
   --text-muted:    #94a3b8;
   --glass-bg:      rgba(255,255,255,0.05);
   --glass-border:  rgba(255,255,255,0.1);
+  --sidebar-bg:    rgba(13,13,22,0.98);
+  --topbar-bg:     rgba(15,15,26,0.88);
 }
 
+/* ── Light theme ─────────────────────────────────────────── */
 .light {
-  --bg-primary:    #f8fafc;
-  --bg-secondary:  #f1f5f9;
+  --bg-primary:    #f1f5f9;
+  --bg-secondary:  #e8edf4;
   --bg-card:       #ffffff;
   --border-color:  rgba(99,102,241,0.15);
   --text-primary:  #0f172a;
   --text-muted:    #64748b;
-  --glass-bg:      rgba(255,255,255,0.7);
-  --glass-border:  rgba(99,102,241,0.2);
+  --glass-bg:      rgba(255,255,255,0.85);
+  --glass-border:  rgba(99,102,241,0.18);
+  --sidebar-bg:    rgba(248,250,252,0.98);
+  --topbar-bg:     rgba(248,250,252,0.92);
 }
 
-* {
+/* ── Reset ───────────────────────────────────────────────── */
+*, *::before, *::after {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
 }
 
 html {
   scroll-behavior: smooth;
+  height: 100%;
 }
 
 body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
   background: var(--bg-primary);
   color: var(--text-primary);
   font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
   line-height: 1.6;
-  transition: background 0.3s ease, color 0.3s ease;
+  transition: background 0.25s ease, color 0.25s ease;
+  overflow-x: hidden;
+}
+
+/* ── Mobile: sidebar slides in/out, main takes full width ── */
+@media (max-width: 1023px) {
+  aside {
+    transform: translateX(-100%) !important;
+    box-shadow: none;
+  }
+  aside.mobile-open {
+    transform: translateX(0) !important;
+    box-shadow: 0 0 60px rgba(0,0,0,0.5);
+  }
+  #main-content {
+    margin-left: 0 !important;
+  }
 }
 
 /* Glassmorphism card */

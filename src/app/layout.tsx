@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import Sidebar from "@/components/Sidebar";
+import MainWrapper from "@/components/MainWrapper";
+import React from "react";
 
 export const metadata: Metadata = {
   title: "SignBridge AI – Breaking Communication Barriers",
@@ -13,11 +15,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <body>
         <ThemeProvider>
-          <div className="flex min-h-screen">
+          <div className="flex min-h-screen" style={{ background: "var(--bg-primary)" }}>
             <Sidebar />
-            <main className="flex-1 ml-64 min-h-screen transition-all duration-300" id="main-content">
-              {children}
-            </main>
+            <MainWrapper>{children}</MainWrapper>
           </div>
         </ThemeProvider>
       </body>

@@ -2,22 +2,35 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 
 type Theme = "dark" | "light";
-interface ThemeContextType {
+
+interface AppContextType {
   theme: Theme;
   toggleTheme: () => void;
+  sidebarCollapsed: boolean;
+  setSidebarCollapsed: (v: boolean) => void;
+  mobileSidebarOpen: boolean;
+  setMobileSidebarOpen: (v: boolean) => void;
 }
 
-const ThemeContext = createContext<ThemeContextType>({
+const AppContext = createContext<AppContextType>({
   theme: "dark",
   toggleTheme: () => {},
+  sidebarCollapsed: false,
+  setSidebarCollapsed: () => {},
+  mobileSidebarOpen: false,
+  setMobileSidebarOpen: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>("dark");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("signbridge-theme") as Theme | null;
     if (saved) setTheme(saved);
+    const savedCollapsed = localStorage.getItem("signbridge-sidebar") === "true";
+    setSidebarCollapsed(savedCollapsed);
   }, []);
 
   useEffect(() => {
@@ -25,13 +38,21 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("signbridge-theme", theme);
   }, [theme]);
 
+  useEffect(() => {
+    localStorage.setItem("signbridge-sidebar", String(sidebarCollapsed));
+  }, [sidebarCollapsed]);
+
   const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <AppContext.Provider value={{
+      theme, toggleTheme,
+      sidebarCollapsed, setSidebarCollapsed,
+      mobileSidebarOpen, setMobileSidebarOpen,
+    }}>
       {children}
-    </ThemeContext.Provider>
+    </AppContext.Provider>
   );
 }
 
-export const useTheme = () => useContext(ThemeContext);
+export const useTheme = () => useContext(AppContext);
