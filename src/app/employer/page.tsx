@@ -207,7 +207,7 @@ export default function EmployerPage() {
               <div className="space-y-2 text-xs" style={{ color: "var(--text-muted)" }}>
                 <div className="p-2.5 rounded-xl" style={{ background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.2)" }}>
                   <p className="font-medium text-emerald-400">✅ Reception Module</p>
-                  <p>Certificate issued · July 5, 2025</p>
+                  <p>Certificate issued · July 5, 2026</p>
                 </div>
                 <div className="p-2.5 rounded-xl" style={{ background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.2)" }}>
                   <p className="font-medium text-indigo-400">🔄 HR Module</p>

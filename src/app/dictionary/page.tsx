@@ -1,121 +1,21 @@
 "use client";
 import React, { useState } from "react";
 import Topbar from "@/components/Topbar";
-import { Search, Play, Volume2, Hand, BookOpen, ChevronRight, Zap } from "lucide-react";
+import SignDisplay from "@/components/SignDisplay";
+import { ISL_DICTIONARY, getSign } from "@/lib/islSigns";
+import { Search, Volume2, Hand, BookOpen, ChevronRight, Zap } from "lucide-react";
 
-interface DictEntry {
-  word: string;
-  emoji: string;
-  meaning: string;
-  placement: string;
-  handshape: string;
-  movement: string;
-  examples: string[];
-  similar: string[];
-  category: string;
-}
-
-const DICTIONARY: DictEntry[] = [
-  {
-    word: "HELLO",
-    emoji: "👋",
-    meaning: "A common greeting used when meeting someone.",
-    placement: "Near the forehead, side of the head",
-    handshape: "Flat B-hand, fingers together",
-    movement: "Move hand away from forehead in a saluting motion",
-    examples: ["Hello, nice to meet you.", "Hello, how are you today?"],
-    similar: ["HI", "GREET", "GOOD MORNING"],
-    category: "Greetings",
-  },
-  {
-    word: "THANK YOU",
-    emoji: "🙏",
-    meaning: "Expression of gratitude towards another person.",
-    placement: "Chin level, moving forward",
-    handshape: "Flat hand, fingers pointing upward",
-    movement: "Move flat hand from chin outward toward person",
-    examples: ["Thank you for your help.", "Thank you very much."],
-    similar: ["GRATEFUL", "APPRECIATE", "THANKS"],
-    category: "Courtesy",
-  },
-  {
-    word: "HELP",
-    emoji: "🆘",
-    meaning: "Request assistance from another person.",
-    placement: "At waist level, moving up",
-    handshape: "Fist hand with thumb up, placed on open palm",
-    movement: "Raise the fist upward with open palm below it",
-    examples: ["Please help me.", "I need your help."],
-    similar: ["ASSIST", "SUPPORT", "AID"],
-    category: "Emergency",
-  },
-  {
-    word: "WATER",
-    emoji: "💧",
-    meaning: "The common liquid substance H₂O.",
-    placement: "Near the mouth",
-    handshape: "W-handshape (three fingers extended)",
-    movement: "Tap index finger on chin twice",
-    examples: ["I need water.", "Can I have water please?"],
-    similar: ["DRINK", "THIRSTY", "RIVER"],
-    category: "Basic Needs",
-  },
-  {
-    word: "HOSPITAL",
-    emoji: "🏥",
-    meaning: "A medical facility for treating patients.",
-    placement: "Upper arm/shoulder area",
-    handshape: "H-handshape, two fingers together",
-    movement: "Draw H on upper arm",
-    examples: ["Take me to the hospital.", "The hospital is nearby."],
-    similar: ["DOCTOR", "MEDICINE", "CLINIC"],
-    category: "Healthcare",
-  },
-  {
-    word: "FAMILY",
-    emoji: "👨‍👩‍👧",
-    meaning: "A group of related people living together.",
-    placement: "In front of the chest",
-    handshape: "F-handshapes with both hands",
-    movement: "Circle both hands outward and meet in front",
-    examples: ["My family is big.", "I love my family."],
-    similar: ["MOTHER", "FATHER", "RELATIVES"],
-    category: "People",
-  },
-  {
-    word: "LOVE",
-    emoji: "❤️",
-    meaning: "A deep feeling of affection.",
-    placement: "Crossed over chest",
-    handshape: "Both hands in fists",
-    movement: "Cross both fists over heart",
-    examples: ["I love you.", "Love is important."],
-    similar: ["LIKE", "CARE", "AFFECTION"],
-    category: "Emotions",
-  },
-  {
-    word: "FOOD",
-    emoji: "🍽️",
-    meaning: "Edible substances consumed for nutrition.",
-    placement: "Near the mouth",
-    handshape: "Pinched O-hand (fingertips touching)",
-    movement: "Tap fingertips to lips twice",
-    examples: ["I want food.", "The food is delicious."],
-    similar: ["EAT", "HUNGRY", "MEAL"],
-    category: "Basic Needs",
-  },
-];
-
-const CATEGORIES = ["All", "Greetings", "Courtesy", "Emergency", "Basic Needs", "Healthcare", "People", "Emotions"];
+const CATEGORIES = ["All", "Greetings", "Courtesy", "Emergency", "Basic Needs", "Healthcare", "People", "Emotions", "Pronouns", "Basic"];
 
 export default function DictionaryPage() {
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
-  const [selected, setSelected] = useState<DictEntry | null>(DICTIONARY[0]);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const allSigns = Object.values(ISL_DICTIONARY);
+  const [selected, setSelected] = useState(allSigns[0]);
+  const [animating, setAnimating] = useState(false);
 
-  const filtered = DICTIONARY.filter((d) => {
-    const matchQ = d.word.toLowerCase().includes(query.toLowerCase());
+  const filtered = allSigns.filter((d) => {
+    const matchQ = d.label.toLowerCase().includes(query.toLowerCase());
     const matchC = activeCategory === "All" || d.category === activeCategory;
     return matchQ && matchC;
   });
@@ -128,8 +28,8 @@ export default function DictionaryPage() {
   };
 
   const animate = () => {
-    setIsAnimating(true);
-    setTimeout(() => setIsAnimating(false), 2000);
+    setAnimating(true);
+    setTimeout(() => setAnimating(false), 3000);
   };
 
   return (
@@ -149,7 +49,7 @@ export default function DictionaryPage() {
             style={{ color: "var(--text-primary)" }}
           />
           <span className="badge" style={{ background: "rgba(99,102,241,0.15)", color: "#a5b4fc", border: "1px solid rgba(99,102,241,0.3)" }}>
-            {DICTIONARY.length}+ Signs
+            {Object.keys(ISL_DICTIONARY).length}+ Signs
           </span>
         </div>
 
@@ -176,23 +76,26 @@ export default function DictionaryPage() {
           <div className="space-y-2">
             {filtered.map((entry) => (
               <button
-                key={entry.word}
+                key={entry.label}
                 onClick={() => setSelected(entry)}
-                className="w-full text-left glass-card rounded-xl p-4 transition-all hover:scale-[1.01]"
+                className="w-full text-left glass-card rounded-xl p-3 transition-all hover:scale-[1.01]"
                 style={{
-                  border: `1px solid ${selected?.word === entry.word ? "rgba(99,102,241,0.5)" : "var(--glass-border)"}`,
-                  background: selected?.word === entry.word ? "rgba(99,102,241,0.12)" : "var(--glass-bg)",
+                  border: `1px solid ${selected?.label === entry.label ? "rgba(99,102,241,0.5)" : "var(--glass-border)"}`,
+                  background: selected?.label === entry.label ? "rgba(99,102,241,0.12)" : "var(--glass-bg)",
                 }}
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl">{entry.emoji}</span>
-                  <div className="flex-1">
-                    <p className="text-sm font-semibold" style={{ color: selected?.word === entry.word ? "#a5b4fc" : "var(--text-primary)" }}>
-                      {entry.word}
+                  {/* Mini handshape thumbnail */}
+                  <div className="flex-shrink-0">
+                    <SignDisplay sign={entry} size={40} compact showLabel={false} />
+                  </div>
+                  <div className="flex-1 min-w-0 text-left">
+                    <p className="text-sm font-semibold truncate" style={{ color: selected?.label === entry.label ? "#a5b4fc" : "var(--text-primary)" }}>
+                      {entry.label}
                     </p>
                     <p className="text-xs" style={{ color: "var(--text-muted)" }}>{entry.category}</p>
                   </div>
-                  <ChevronRight className="w-4 h-4" style={{ color: "var(--text-muted)" }} />
+                  <ChevronRight className="w-4 h-4 flex-shrink-0" style={{ color: "var(--text-muted)" }} />
                 </div>
               </button>
             ))}
@@ -204,101 +107,89 @@ export default function DictionaryPage() {
           {/* Detail Panel */}
           {selected && (
             <div className="lg:col-span-2 space-y-4">
-              {/* Header */}
+              {/* Header — real handshape animation */}
               <div
                 className="glass-card rounded-2xl p-6"
                 style={{ border: "1px solid rgba(99,102,241,0.2)" }}
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
+                <div className="flex flex-col md:flex-row gap-6">
+                  {/* Left: large animated handshape */}
+                  <div className="flex-shrink-0 flex flex-col items-center gap-3">
+                    <SignDisplay
+                      sign={selected}
+                      size={120}
+                      animate={animating}
+                      interval={700}
+                      showLabel
+                      showSteps
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        onClick={animate}
+                        className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white transition-all hover:opacity-90"
+                        style={{ background: "linear-gradient(135deg, #6366f1, #8b5cf6)" }}
+                      >
+                        ▶ Animate
+                      </button>
+                      <button
+                        onClick={() => speak(selected.label)}
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all"
+                        style={{ background: "rgba(16,185,129,0.15)", color: "#34d399", border: "1px solid rgba(16,185,129,0.3)" }}
+                      >
+                        <Volume2 className="w-3.5 h-3.5" />
+                        Speak
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Right: details */}
+                  <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-2">
-                      <span className="text-4xl">{selected.emoji}</span>
-                      <div>
-                        <h2 className="text-2xl font-bold gradient-text">{selected.word}</h2>
-                        <span className="badge" style={{ background: "rgba(99,102,241,0.15)", color: "#a5b4fc", border: "1px solid rgba(99,102,241,0.3)" }}>
-                          {selected.category}
-                        </span>
-                      </div>
+                      <h2 className="text-2xl font-bold gradient-text">{selected.label}</h2>
+                      <span className="badge" style={{ background: "rgba(99,102,241,0.15)", color: "#a5b4fc", border: "1px solid rgba(99,102,241,0.3)" }}>
+                        {selected.category}
+                      </span>
                     </div>
-                    <p className="text-sm" style={{ color: "var(--text-muted)" }}>{selected.meaning}</p>
-                  </div>
+                    <p className="text-sm mb-4" style={{ color: "var(--text-muted)" }}>{selected.description}</p>
 
-                  <div className="flex flex-col gap-2">
-                    <button
-                      onClick={animate}
-                      className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white transition-all hover:opacity-90"
-                      style={{ background: "linear-gradient(135deg, #6366f1, #8b5cf6)" }}
-                    >
-                      <Play className="w-3.5 h-3.5" />
-                      Animate
-                    </button>
-                    <button
-                      onClick={() => speak(selected.word)}
-                      className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all"
-                      style={{ background: "rgba(16,185,129,0.15)", color: "#34d399", border: "1px solid rgba(16,185,129,0.3)" }}
-                    >
-                      <Volume2 className="w-3.5 h-3.5" />
-                      Speak
-                    </button>
-                  </div>
-                </div>
-
-                {/* Animation area */}
-                <div
-                  className="mt-5 rounded-xl flex items-center justify-center"
-                  style={{
-                    height: 160,
-                    background: "linear-gradient(135deg, rgba(99,102,241,0.08), rgba(139,92,246,0.04))",
-                    border: "1px solid rgba(99,102,241,0.15)",
-                  }}
-                >
-                  <div className="text-center">
-                    <div
-                      className="text-6xl mb-2 transition-all duration-500"
-                      style={{
-                        transform: isAnimating ? "scale(1.3) rotate(-8deg)" : "scale(1)",
-                        filter: isAnimating ? "drop-shadow(0 0 15px rgba(99,102,241,0.8))" : "none",
-                      }}
-                    >
-                      {selected.emoji}
+                    {/* Hand details */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                      {[
+                        { label: "Hand",      value: selected.hands[0]?.hand ?? "right",           color: "#6366f1", icon: "🖐" },
+                        { label: "Position",  value: selected.hands[0]?.position ?? "—",           color: "#8b5cf6", icon: "📍" },
+                        { label: "Palm",      value: selected.hands[0]?.palmFacing ?? "forward",   color: "#06b6d4", icon: "↗️" },
+                      ].map((d) => (
+                        <div key={d.label} className="glass-card rounded-xl p-3">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-xs">{d.icon}</span>
+                            <p className="text-xs font-semibold" style={{ color: d.color }}>{d.label}</p>
+                          </div>
+                          <p className="text-xs capitalize" style={{ color: "var(--text-muted)" }}>{d.value}</p>
+                        </div>
+                      ))}
                     </div>
-                    <p className="text-sm font-semibold gradient-text">{selected.word}</p>
                   </div>
                 </div>
               </div>
 
-              {/* Technical Details */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {[
-                  { label: "Hand Placement", value: selected.placement, color: "#6366f1", icon: "📍" },
-                  { label: "Handshape",       value: selected.handshape, color: "#8b5cf6", icon: "✋" },
-                  { label: "Movement",        value: selected.movement,  color: "#06b6d4", icon: "↗️" },
-                ].map((d) => (
-                  <div key={d.label} className="glass-card rounded-xl p-4">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span>{d.icon}</span>
-                      <p className="text-xs font-semibold" style={{ color: d.color }}>{d.label}</p>
-                    </div>
-                    <p className="text-xs" style={{ color: "var(--text-muted)" }}>{d.value}</p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Examples + Similar */}
+              {/* Steps + Similar */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="glass-card rounded-xl p-4">
                   <h4 className="text-xs font-semibold mb-3 flex items-center gap-1.5" style={{ color: "var(--text-primary)" }}>
                     <BookOpen className="w-3.5 h-3.5 text-indigo-400" />
-                    Sentence Examples
+                    How to Sign
                   </h4>
-                  <div className="space-y-2">
-                    {selected.examples.map((ex, i) => (
-                      <div key={i} className="flex items-start gap-2 p-2.5 rounded-lg" style={{ background: "var(--glass-bg)" }}>
-                        <ChevronRight className="w-3.5 h-3.5 mt-0.5 text-indigo-400 flex-shrink-0" />
-                        <p className="text-xs" style={{ color: "var(--text-muted)" }}>{ex}</p>
-                      </div>
+                  <ol className="space-y-2">
+                    {selected.steps.map((step, i) => (
+                      <li key={i} className="flex gap-2.5 p-2.5 rounded-xl text-xs" style={{ background: "var(--glass-bg)" }}>
+                        <span className="w-5 h-5 rounded-full flex items-center justify-center font-bold flex-shrink-0 text-xs"
+                          style={{ background: "rgba(99,102,241,0.2)", color: "#a5b4fc" }}>
+                          {i + 1}
+                        </span>
+                        <span style={{ color: "var(--text-muted)" }}>{step}</span>
+                      </li>
                     ))}
-                  </div>
+                  </ol>
                 </div>
                 <div className="glass-card rounded-xl p-4">
                   <h4 className="text-xs font-semibold mb-3 flex items-center gap-1.5" style={{ color: "var(--text-primary)" }}>
@@ -306,13 +197,14 @@ export default function DictionaryPage() {
                     Similar Signs
                   </h4>
                   <div className="flex flex-wrap gap-2">
-                    {selected.similar.map((s) => (
+                    {/* Show related signs from same category */}
+                    {Object.values(ISL_DICTIONARY)
+                      .filter((s) => s.category === selected.category && s.label !== selected.label)
+                      .slice(0, 4)
+                      .map((s) => (
                       <button
-                        key={s}
-                        onClick={() => {
-                          const found = DICTIONARY.find((d) => d.word === s);
-                          if (found) setSelected(found);
-                        }}
+                        key={s.label}
+                        onClick={() => setSelected(s)}
                         className="px-3 py-1.5 rounded-xl text-xs font-medium transition-all hover:bg-indigo-500/20"
                         style={{
                           background: "var(--glass-bg)",
@@ -320,7 +212,7 @@ export default function DictionaryPage() {
                           color: "var(--text-muted)",
                         }}
                       >
-                        {s}
+                        {s.label}
                       </button>
                     ))}
                   </div>

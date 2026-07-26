@@ -1,25 +1,14 @@
 "use client";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import Topbar from "@/components/Topbar";
+import SignDisplay from "@/components/SignDisplay";
+import { ISL_DICTIONARY, getSign } from "@/lib/islSigns";
 import {
   Camera, CameraOff, Cpu, Activity, Hand, Volume2,
-  RotateCcw, Settings, Info, CheckCircle, AlertCircle, Zap
+  RotateCcw, Info, CheckCircle, AlertCircle, Zap
 } from "lucide-react";
 
-const ISL_SIGNS: Record<string, { emoji: string; confidence: number }> = {
-  A: { emoji: "🤙", confidence: 97 },
-  B: { emoji: "✋", confidence: 94 },
-  C: { emoji: "🤞", confidence: 91 },
-  HELLO: { emoji: "👋", confidence: 98 },
-  THANK_YOU: { emoji: "🙏", confidence: 96 },
-  YES: { emoji: "👍", confidence: 99 },
-  NO: { emoji: "👎", confidence: 98 },
-  HELP: { emoji: "🆘", confidence: 92 },
-  WATER: { emoji: "💧", confidence: 89 },
-  EAT: { emoji: "🍽️", confidence: 93 },
-};
-
-const DEMO_SEQUENCE = ["HELLO", "THANK_YOU", "YES", "WATER", "HELP", "EAT", "NO"];
+const DEMO_SEQUENCE = ["HELLO", "THANK_YOU", "YES", "WATER", "HELP", "GOOD", "NO", "LOVE", "FOOD", "FAMILY"];
 
 const landmarks = Array.from({ length: 21 }, (_, i) => ({
   id: i,
@@ -51,12 +40,13 @@ export default function RecognizePage() {
       // Simulate MediaPipe detection
       intervalRef.current = setInterval(() => {
         const sign = DEMO_SEQUENCE[demoIndex % DEMO_SEQUENCE.length];
-        const data = ISL_SIGNS[sign] ?? { emoji: "✋", confidence: 85 };
+        const signInfo = ISL_DICTIONARY[sign];
+        const conf = signInfo?.confidence ?? 85;
         setDetected(sign.replace("_", " "));
-        setConfidence(data.confidence);
+        setConfidence(conf);
         setDemoIndex((i) => i + 1);
         setTranscript((prev) => [
-          { sign: sign.replace("_", " "), time: new Date().toLocaleTimeString(), confidence: data.confidence },
+          { sign: sign.replace("_", " "), time: new Date().toLocaleTimeString(), confidence: conf },
           ...prev.slice(0, 9),
         ]);
         // Animate landmarks
@@ -175,42 +165,56 @@ export default function RecognizePage() {
               </div>
             </div>
 
-            {/* Current Detection */}
-            {detected && (
-              <div
-                className="glass-card rounded-2xl p-5 animated-border"
-                style={{ background: "linear-gradient(135deg, rgba(99,102,241,0.1), rgba(139,92,246,0.05))" }}
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: "var(--text-muted)" }}>
-                      Detected Sign
-                    </p>
-                    <p className="text-3xl font-bold gradient-text">{detected}</p>
-                  </div>
-                  <div className="text-center">
-                    <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl" style={{ background: "rgba(99,102,241,0.15)" }}>
-                      {ISL_SIGNS[detected.replace(" ", "_")]?.emoji ?? "🤟"}
+            {/* Current Detection — real ISL handshape */}
+            {detected && (() => {
+              const signKey = detected.replace(" ", "_");
+              const signData = getSign(signKey) ?? getSign(detected);
+              return (
+                <div
+                  className="glass-card rounded-2xl p-5 animated-border"
+                  style={{ background: "linear-gradient(135deg, rgba(99,102,241,0.1), rgba(139,92,246,0.05))" }}
+                >
+                  <div className="flex flex-wrap items-center gap-5">
+                    {/* Real handshape display */}
+                    <div className="flex-shrink-0">
+                      {signData ? (
+                        <SignDisplay sign={signData} size={80} animate showLabel={false} showSteps={false} compact />
+                      ) : (
+                        <div className="w-20 h-20 rounded-2xl flex items-center justify-center text-3xl" style={{ background: "rgba(99,102,241,0.15)" }}>
+                          ✋
+                        </div>
+                      )}
                     </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs mb-2" style={{ color: "var(--text-muted)" }}>Confidence</p>
-                    <p className="text-2xl font-bold text-emerald-400">{confidence}%</p>
-                    <div className="w-20 h-1.5 rounded-full mt-2" style={{ background: "rgba(255,255,255,0.1)" }}>
-                      <div className="confidence-bar" style={{ width: `${confidence}%` }} />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={{ color: "var(--text-muted)" }}>
+                        Detected Sign
+                      </p>
+                      <p className="text-2xl font-bold gradient-text">{detected}</p>
+                      {signData && (
+                        <p className="text-xs mt-1 truncate" style={{ color: "var(--text-muted)" }}>
+                          {signData.description}
+                        </p>
+                      )}
                     </div>
+                    <div className="text-right flex-shrink-0">
+                      <p className="text-xs mb-1" style={{ color: "var(--text-muted)" }}>Confidence</p>
+                      <p className="text-2xl font-bold text-emerald-400">{confidence}%</p>
+                      <div className="w-20 h-1.5 rounded-full mt-1.5" style={{ background: "rgba(255,255,255,0.1)" }}>
+                        <div className="confidence-bar" style={{ width: `${confidence}%` }} />
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => speakText(detected)}
+                      className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white transition-all hover:opacity-90 flex-shrink-0"
+                      style={{ background: "linear-gradient(135deg, #10b981, #059669)" }}
+                    >
+                      <Volume2 className="w-4 h-4" />
+                      Speak
+                    </button>
                   </div>
-                  <button
-                    onClick={() => speakText(detected)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white transition-all hover:opacity-90"
-                    style={{ background: "linear-gradient(135deg, #10b981, #059669)" }}
-                  >
-                    <Volume2 className="w-4 h-4" />
-                    Speak
-                  </button>
                 </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
 
           {/* Right panel */}
@@ -281,21 +285,23 @@ export default function RecognizePage() {
               )}
             </div>
 
-            {/* ISL Quick Reference */}
+            {/* ISL Quick Reference — real handshapes */}
             <div className="glass-card rounded-2xl p-5">
               <h3 className="text-sm font-semibold mb-4 flex items-center gap-2" style={{ color: "var(--text-primary)" }}>
                 <Info className="w-4 h-4 text-indigo-400" />
                 ISL Quick Reference
               </h3>
               <div className="grid grid-cols-3 gap-2">
-                {Object.entries(ISL_SIGNS).slice(0, 9).map(([key, val]) => (
+                {Object.entries(ISL_DICTIONARY).slice(0, 9).map(([key, sign]) => (
                   <div
                     key={key}
-                    className="flex flex-col items-center p-2 rounded-xl text-center cursor-pointer hover:bg-white/10 transition-colors"
+                    className="flex flex-col items-center p-2 rounded-xl text-center cursor-pointer hover:bg-white/5 transition-colors"
                     style={{ background: "var(--glass-bg)" }}
                   >
-                    <span className="text-xl">{val.emoji}</span>
-                    <span className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>{key.replace("_", " ")}</span>
+                    <SignDisplay sign={sign} size={44} compact showLabel={false} />
+                    <span className="text-xs mt-1.5 font-medium" style={{ color: "var(--text-muted)" }}>
+                      {sign.label}
+                    </span>
                   </div>
                 ))}
               </div>

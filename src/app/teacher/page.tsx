@@ -26,7 +26,7 @@ const LESSON_PLANS = [
   { title: "ISL Alphabet Foundations",    assigned: 24, completed: 20, due: "2025-07-15" },
   { title: "Greetings & Courtesy",        assigned: 24, completed: 22, due: "2025-07-18" },
   { title: "Emergency Signs",             assigned: 20, completed: 14, due: "2025-07-22" },
-  { title: "Daily Conversations Module",  assigned: 18, completed: 8,  due: "2025-07-30" },
+  { title: "Daily Conversations Module",  assigned: 18, completed: 8,  due: "2026-07-30" },
 ];
 
 export default function TeacherPage() {

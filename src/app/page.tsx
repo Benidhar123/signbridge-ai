@@ -2,10 +2,12 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Topbar from "@/components/Topbar";
+import SignDisplay from "@/components/SignDisplay";
+import { ISL_DICTIONARY, SIGN_SEQUENCE_DEMO } from "@/lib/islSigns";
 import {
   Hand, Mic, Type, BookOpen, Search, AlertTriangle,
   BarChart2, Trophy, Cpu, Volume2, Radio, Globe,
-  ArrowRight, Zap, Shield, Users, Star, TrendingUp,
+  ArrowRight, Zap, Shield, Users, TrendingUp,
   CheckCircle, Award, Target
 } from "lucide-react";
 
@@ -103,8 +105,6 @@ export default function HomePage() {
   const [currentTime, setCurrentTime] = useState("");
   const [activeSignIndex, setActiveSignIndex] = useState(0);
 
-  const demoSigns = ["Hello", "Thank You", "Please", "Sorry", "Help", "Good"];
-
   useEffect(() => {
     setCurrentTime(new Date().toLocaleTimeString());
     const t = setInterval(() => setCurrentTime(new Date().toLocaleTimeString()), 1000);
@@ -112,9 +112,12 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    const t = setInterval(() => setActiveSignIndex((i) => (i + 1) % demoSigns.length), 2000);
+    const t = setInterval(() => setActiveSignIndex((i) => (i + 1) % SIGN_SEQUENCE_DEMO.length), 2800);
     return () => clearInterval(t);
   }, []);
+
+  const activeKey = SIGN_SEQUENCE_DEMO[activeSignIndex];
+  const activeSign = ISL_DICTIONARY[activeKey];
 
   return (
     <div className="min-h-screen" style={{ background: "var(--bg-primary)" }}>
@@ -130,7 +133,7 @@ export default function HomePage() {
           <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div>
               <div className="badge mb-4" style={{ background: "rgba(99,102,241,0.2)", color: "#a5b4fc", border: "1px solid rgba(99,102,241,0.4)" }}>
-                IBM Hackathon 2025 · SignBridge AI
+                IBM Hackathon 2026 · SignBridge AI
               </div>
               <h1 className="text-3xl md:text-4xl font-bold mb-3">
                 <span className="gradient-text">Breaking Communication</span>
@@ -161,20 +164,29 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Live sign demo */}
+            {/* Live sign demo — real ISL handshapes */}
             <div className="flex-shrink-0">
               <div
-                className="w-48 h-48 rounded-2xl flex flex-col items-center justify-center text-center glass-card glow-purple"
+                className="rounded-2xl p-5 glass-card glow-purple"
+                style={{ minWidth: 200, minHeight: 200 }}
               >
-                <div className="text-6xl mb-3 floating">🤟</div>
-                <p className="text-2xl font-bold gradient-text">{demoSigns[activeSignIndex]}</p>
-                <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>Live Sign Demo</p>
-                <div className="flex gap-1 mt-3">
-                  {demoSigns.map((_, i) => (
+                <p className="text-xs font-semibold uppercase tracking-widest text-center mb-3" style={{ color: "var(--text-muted)" }}>
+                  Live Sign Demo
+                </p>
+                {activeSign && (
+                  <SignDisplay sign={activeSign} size={96} animate showLabel showSteps={false} />
+                )}
+                {/* Dot indicators */}
+                <div className="flex gap-1 justify-center mt-3">
+                  {SIGN_SEQUENCE_DEMO.map((_, i) => (
                     <div
                       key={i}
-                      className="w-1.5 h-1.5 rounded-full transition-all"
-                      style={{ background: i === activeSignIndex ? "#6366f1" : "rgba(255,255,255,0.2)" }}
+                      className="rounded-full transition-all"
+                      style={{
+                        width: i === activeSignIndex ? 16 : 6,
+                        height: 6,
+                        background: i === activeSignIndex ? "#6366f1" : "rgba(255,255,255,0.2)",
+                      }}
                     />
                   ))}
                 </div>

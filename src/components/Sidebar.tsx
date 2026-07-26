@@ -85,7 +85,7 @@ export default function Sidebar() {
           {!sidebarCollapsed && (
             <div className="flex-1 min-w-0">
               <p className="font-bold text-sm gradient-text leading-tight truncate">SignBridge AI</p>
-              <p className="text-xs truncate" style={{ color: "var(--text-muted)" }}>IBM Hackathon 2025</p>
+              <p className="text-xs truncate" style={{ color: "var(--text-muted)" }}>IBM Hackathon 2026</p>
             </div>
           )}
 
